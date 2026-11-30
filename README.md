@@ -1,2 +1,20 @@
 # chen147258
 e
+
+## 컴퓨터그래픽스 실습 실행 화면
+
+아래 링크를 클릭하면 GitHub Pages에서 실습의 실행 화면을 확인할 수 있습니다.
+
+### Week 2 — 변환
+
+- [실습 1 — 실행 화면](https://tyzwgd.github.io/chen147258/week2/task1.html)
+- [실습 2 — 실행 화면](https://tyzwgd.github.io/chen147258/week2/task%20%282%29.html)
+- [실습 3 — 실행 화면](https://tyzwgd.github.io/chen147258/week2/task%20%283%29.html)
+
+### Week 3 — 셰이더
+
+- [실습 1 — 공중에 뜬 공 — 실행 화면](https://tyzwgd.github.io/chen147258/week3/task1%20%281%29.html)
+- [실습 2 — 얼음과 오로라 행성 — 실행 화면](https://tyzwgd.github.io/chen147258/week3/task2%20%281%29.html)
+- [실습 3 — 용암 행성 — 실행 화면](https://tyzwgd.github.io/chen147258/week3/task3%20%282%29.html)
+
+- [3주차 실습 보고서](week3/week3.md)
