@@ -6,15 +6,14 @@
 
 ## 실습 1 — 바닥 위에 떠서 도는 공
 
-- 실행 페이지: [task1.html](task1.html)
-- GitHub Pages 주소: (실제 공개 주소 입력)
+- 실행 페이지: [실습 1 실행 화면](https://tyzwgd.github.io/chen147258/week3/task1%20%281%29.html)
 
 ### 행렬 곱셈 순서 비교
 
 `T * R`은 회전을 먼저 적용한 뒤 이동시키므로 공이 자신의 중심을 기준으로 회전하면서 바닥 위에 떠 있다. `R * T`는 이동을 먼저 적용한 뒤 회전시키므로 이동 벡터까지 회전하여 공의 중심 위치가 달라진다.
 
-- 1번 키 (T * R): ![기본 순서](images/task1-tr.png)
-- 2번 키 (R * T): ![반대 순서](images/task1-rt.png)
+- 1번 키 (T * R): ![기본 순서](task1-tr.png)
+- 2번 키 (R * T): ![반대 순서](task1-rt.png)
 
 ### 깊이 테스트와 셰이더 변경
 
@@ -24,7 +23,7 @@
 fragColor = vec4(N * 0.5 + 0.5, 1.0);
 ```
 
-![법선 색상](images/task1-normal.png)
+![법선 색상](task1-normal%20%281%29.png)
 
 ### 코드의 여섯 부분
 
@@ -37,8 +36,8 @@ fragColor = vec4(N * 0.5 + 0.5, 1.0);
 
 ## 실습 2 및 3 — 살아 있는 행성
 
-- [얼음과 오로라 행성](task2.html) — GitHub Pages 주소: (실제 공개 주소 입력)
-- [용암 행성](task3.html) — GitHub Pages 주소: (실제 공개 주소 입력)
+- [얼음과 오로라 행성 — 실행 화면](https://tyzwgd.github.io/chen147258/week3/task2%20%281%29.html)
+- [용암 행성 — 실행 화면](https://tyzwgd.github.io/chen147258/week3/task3%20%282%29.html)
 
 ### 1. 의도 — 무엇을 만들고 싶은가?
 
@@ -102,9 +101,9 @@ vec3 ice=mix(vec3(0.06,0.23,0.48),vec3(0.58,0.85,0.98),polar);
 
 ### 4. 실행 결과
 
-![얼음과 오로라 행성](images/task2.png)
+![얼음과 오로라 행성](task2%20%281%29.png)
 
-![용암 행성](images/task3.png)
+![용암 행성](lava-planet.png)
 
 ### 5. 전체 프래그먼트 셰이더 코드
 
