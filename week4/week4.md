@@ -91,7 +91,7 @@ yaw와 pitch를 쿼터니언으로 합성한다. 기존 카메라 함수는 이�
 | P3: 전체 보기에서 작은 명판을 읽기 어렵다. | [전체 보기](images/baseline-p3.jpg) | [명판](images/improved-p3-detail.jpg) · [위치](images/improved-p3-location.jpg) · [30° 회전](images/improved-p3-rotated.jpg) |
 | P5: 앞쪽에서 가까이 가면 앞 구조는 커지지만 뒤쪽 글자는 보이지 않는다. | [전면 접근](images/baseline-p5.jpg) | [후면 명판 정면](images/improved-p5-detail.jpg) |
 | O1: 같은 크기의 패널도 깊이에 따라 원근 화면에서 다르게 보인다. | [원근 비교](images/baseline-o1.jpg) | [정면 직교 비교](images/improved-o1.jpg) |
-| O2: 높이가 다른 장치의 앞쪽 끝을 같은 축에서 비교한다. | [이전 시험 기록](#12월-1일-비교-기록) | [오른쪽 측면 직교 비교](images/improved-o2.jpg) |
+| O2: 높이가 다른 장치의 앞쪽 끝을 같은 축에서 비교한다. | [후면 접근](images/trackball/rear-approach.webp) | [오른쪽 측면 직교 비교](images/improved-o2.jpg) |
 
 ![O1 정면 직교 비교](images/improved-o1.jpg)
 
