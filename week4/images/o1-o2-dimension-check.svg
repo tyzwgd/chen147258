@@ -1,11 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 465" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 789" role="img" aria-labelledby="title desc">
 <title id="title">O1·O2 모델 치수 검증도</title>
-<desc id="desc">O1 두 패널의 폭은 각각 1.2m이고 상단 높이는 3.4m이다. O2에서 파랑 A의 전면은 z=1.0m, 주황 B는 z=0.4m이며 A가 0.6m 더 돌출된다.</desc>
+<desc id="desc">O1 두 패널의 폭은 각각 1.2m이고 상단 높이는 3.4m이다. O1 좌측면에서는 두 패널의 깊이가 0.25m이며 중심 z 좌표는 5.2m와 6.8m이다. O2에서 파랑 A의 전면은 z=1.0m, 주황 B는 z=0.4m이며 A가 0.6m 더 돌출된다.</desc>
 <defs><marker id="arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto-start-reverse"><path d="M0 0 6 3 0 6Z" fill="#283747"/></marker></defs>
-<rect width="960" height="465" fill="#f4f6f9"/>
+<rect width="960" height="789" fill="#f4f6f9"/>
 <g font-family="sans-serif" fill="#18283a">
 <text x="24" y="36" font-size="24" font-weight="700">O1·O2 모델 치수 검증도</text>
-<text x="24" y="60" font-size="14" fill="#45576a">모델 좌표에서 계산한 정투영 도식 · 두 도식의 축척 동일</text>
+<text x="24" y="60" font-size="14" fill="#45576a">모델 좌표에서 계산한 정투영 도식 · 세 도식의 축척 동일</text>
 <rect x="24" y="78" width="443" height="335" rx="12" fill="#fff" stroke="#d4dce5"/>
 <rect x="483" y="78" width="453" height="335" rx="12" fill="#fff" stroke="#d4dce5"/>
 <text x="45" y="113" font-size="19" font-weight="700">O1 · 정면에서 폭과 상단 높이 비교</text>
@@ -39,5 +39,32 @@
 <text x="676" y="375">0</text><text x="887" y="375">z (m)</text>
 <text x="45" y="394" fill="#45576a">x 방향 폭 · y 방향 상단 높이</text>
 <text x="504" y="394" fill="#45576a">점선은 A·B의 전면 끝을 공통 z축에 표시한다.</text>
-<text x="24" y="444" fill="#45576a">출처 · d04-inspection-model.js, o1-a·o1-b·o2-a·o2-b</text>
+</g>
+<rect x="24" y="426" width="912" height="316" rx="12" fill="#fff" stroke="#d4dce5"/>
+<text x="45" y="465" font-size="19" font-weight="700">O1 · 왼쪽 측면에서 깊이와 앞뒤 위치 확인</text>
+<g stroke="#283747" stroke-width="1.5" fill="none">
+  <path d="M89 716H426" marker-end="url(#arrow)"/>
+  <path d="M89 716V499" marker-end="url(#arrow)"/>
+  <path d="M219.5 612v26m15-26v26m81-26v26m15-26v26"/>
+  <path d="M193 630h26.5m41 0h-26m54 0h27m41 0h-26" marker-end="url(#arrow)"/>
+  <path d="M227 660v27m96-27v27" stroke="#63778d"/>
+  <path d="M227 679h96" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+</g>
+<path d="M89 512H432" fill="none" stroke="#63778d" stroke-dasharray="5 4"/>
+<rect x="219.5" y="512" width="15" height="96" fill="#16639f"/>
+<rect x="315.5" y="512" width="15" height="96" fill="#b95713"/>
+<g font-size="14">
+  <text x="79" y="505">y</text><text x="433" y="721">+z</text>
+  <text x="430" y="503" text-anchor="end" fill="#45576a">상단 y = 3.4 m</text>
+  <text x="227" y="566" fill="#fff" font-size="12" text-anchor="middle" font-weight="700">A</text>
+  <text x="323" y="566" fill="#fff" font-size="12" text-anchor="middle" font-weight="700">B</text>
+  <text x="227" y="652" text-anchor="middle">0.25 m</text>
+  <text x="323" y="652" text-anchor="middle">0.25 m</text>
+  <text x="275" y="704" text-anchor="middle">중심 간 1.6 m</text>
+  <text x="505" y="526" font-weight="700">두 패널의 z 방향 깊이 · 각각 0.25 m</text>
+  <text x="505" y="561">파랑 A 중심 z = 5.2 m</text>
+  <text x="505" y="591">주황 B 중심 z = 6.8 m</text>
+  <text x="505" y="631" fill="#45576a">왼쪽(−X)에서 보면 가로축은 z 방향이다.</text>
+  <text x="505" y="659" fill="#45576a">x 방향 폭 1.2 m는 위의 정면 도식에서 확인한다.</text>
+<text x="24" y="770" fill="#45576a">출처 · d04-inspection-model.js, o1-a·o1-b·o2-a·o2-b</text>
 </g></g></svg>
