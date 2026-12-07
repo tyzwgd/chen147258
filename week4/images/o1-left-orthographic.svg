@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="20 422 920 324" role="img" aria-labelledby="title desc">
+<title id="title">O1 왼쪽 측면 정투영</title>
+<desc id="desc">O1의 왼쪽 측면에서 두 패널의 깊이는 각각 0.25m이다. 중심 z 좌표는 A가 5.2m, B가 6.8m이다. x 방향 폭은 정면 도식에서 확인한다.</desc>
+<defs><marker id="arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto-start-reverse"><path d="M0 0 6 3 0 6Z" fill="#283747"/></marker></defs>
+<g font-family="sans-serif" fill="#18283a">
+<rect x="24" y="426" width="912" height="316" rx="12" fill="#fff" stroke="#d4dce5"/>
+<text x="45" y="465" font-size="19" font-weight="700">O1 · 왼쪽 측면에서 깊이와 앞뒤 위치 확인</text>
+<g stroke="#283747" stroke-width="1.5" fill="none">
+  <path d="M89 716H426" marker-end="url(#arrow)"/>
+  <path d="M89 716V499" marker-end="url(#arrow)"/>
+  <path d="M219.5 612v26m15-26v26m81-26v26m15-26v26"/>
+  <g marker-end="url(#arrow)"><path d="M193 630h26.5"/><path d="M261 630h-26.5"/><path d="M288.5 630h27"/><path d="M356.5 630h-26"/></g>
+  <path d="M227 660v27m96-27v27" stroke="#63778d"/>
+  <path d="M227 679h96" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+</g>
+<path d="M89 512H432" fill="none" stroke="#63778d" stroke-dasharray="5 4"/>
+<rect x="219.5" y="512" width="15" height="96" fill="#16639f"/>
+<rect x="315.5" y="512" width="15" height="96" fill="#b95713"/>
+<g font-size="14">
+  <text x="79" y="505">y</text><text x="433" y="721">+z</text>
+  <text x="430" y="503" text-anchor="end" fill="#45576a">상단 y = 3.4 m</text>
+  <text x="227" y="566" fill="#fff" font-size="12" text-anchor="middle" font-weight="700">A</text>
+  <text x="323" y="566" fill="#fff" font-size="12" text-anchor="middle" font-weight="700">B</text>
+  <text x="227" y="652" text-anchor="middle">0.25 m</text>
+  <text x="323" y="652" text-anchor="middle">0.25 m</text>
+  <text x="275" y="704" text-anchor="middle">중심 간 1.6 m</text>
+  <text x="505" y="526" font-weight="700">두 패널의 z 방향 깊이 · 각각 0.25 m</text>
+  <text x="505" y="561">파랑 A 중심 z = 5.2 m</text>
+  <text x="505" y="591">주황 B 중심 z = 6.8 m</text>
+  <text x="505" y="631" fill="#45576a">왼쪽(−X)에서 보면 가로축은 z 방향이다.</text>
+  <text x="505" y="659" fill="#45576a">x 방향 폭 1.2 m는 위의 정면 도식에서 확인한다.</text>
+</g></svg>
