@@ -46,7 +46,7 @@
   <path d="M89 716H426" marker-end="url(#arrow)"/>
   <path d="M89 716V499" marker-end="url(#arrow)"/>
   <path d="M219.5 612v26m15-26v26m81-26v26m15-26v26"/>
-  <path d="M193 630h26.5m41 0h-26m54 0h27m41 0h-26" marker-end="url(#arrow)"/>
+  <g marker-end="url(#arrow)"><path d="M193 630h26.5"/><path d="M261 630h-26.5"/><path d="M288.5 630h27"/><path d="M356.5 630h-26"/></g>
   <path d="M227 660v27m96-27v27" stroke="#63778d"/>
   <path d="M227 679h96" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
 </g>
