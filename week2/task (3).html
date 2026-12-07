@@ -12,11 +12,20 @@
   /* id 선택자가 브라우저 기본 [hidden] 규칙을 이기므로 여기서 다시 감춰 준다.
      이걸 빠뜨리면 보이지 않는 오버레이가 캔버스를 덮어 마우스가 먹지 않는다. */
   #msg[hidden] { display: none; }
+  .legend { position: fixed; top: 1rem; left: 1rem; display: grid; gap: .35rem;
+            color: #dbe6f7; background: #0a0d14df; padding: .65rem .8rem;
+            border-radius: .4rem; font: 14px/1.4 system-ui, sans-serif; pointer-events: none; }
+  .moon { color: #a5bce0; }
+  .satellite { color: #f4b759; }
 </style>
 </head>
 <body>
 <canvas id="cv"></canvas>
 <div id="msg" hidden></div>
+<div class="legend" aria-label="궤도 범례">
+  <span class="moon">달 궤도 · 지구 중심 XY 평면</span>
+  <span class="satellite">인공위성 궤도 · 달 궤도면에서 <span id="inclination"></span> 기울어짐</span>
+</div>
 
 <script>
 /* ============================================================================
@@ -52,6 +61,8 @@
 
 /* 도(degree)를 라디안으로 바꿉니다. 실습 도구의 deg() 와 같습니다. */
 const deg = d => d * Math.PI / 180;
+const SATELLITE_INCLINATION = 35;
+document.getElementById('inclination').textContent = SATELLITE_INCLINATION + '°';
 
 /* 지구 — 실습 도구에서 놓은 순서 그대로입니다 */
 function earthMatrix(t) {
@@ -70,16 +81,16 @@ function moonMatrix(t) {
   return M;
 }
 
-/* 인공위성 — 실습 도구에서 놓은 순서 그대로입니다 */
+/* 인공위성 — 공전 회전 바깥에서 Y축을 기준으로 궤도면 전체를 기울인다. */
 function satelliteMatrix(t) {
   let M = M4.identity(M4.create());
-  M = M4.scale(M, M, [0.015, 0.015, 0.015]);   // 크기(균등) 0.015배
-  M = M4.rotateZ(M, M, deg(t * 20));   // 회전 Rz(t*20도)
-  M = M4.translate(M, M, [8, 0, 0]);   // 이동 T(8, 0, 0)
-  M = M4.scale(M, M, [0.5, 0.5, 0.5]);   // 크기(균등) 0.5배
+  M = M4.scale(M, M, [0.015, 0.015, 0.015]);
+  M = M4.rotateY(M, M, deg(-SATELLITE_INCLINATION));
+  M = M4.rotateZ(M, M, deg(t * 20));
+  M = M4.translate(M, M, [8, 0, 0]);
+  M = M4.scale(M, M, [0.5, 0.5, 0.5]);
   return M;
 }
-
 
 /* 축의 표시 범위 — 실습 도구의 「축 범위」 값입니다. */
 const RANGE = { x: 1, y: 1, z: 1 };
@@ -225,138 +236,265 @@ const cylinderProfile = (R, H) => [[0, H/2], [R, H/2], [R, -H/2], [0, -H/2]];
    ══════════════════════════════════════════════════════════════════════════ */
 const cv = document.getElementById('cv');
 const gl = cv.getContext('webgl2');
-if (!gl) {
-  const m = document.getElementById('msg');
-  m.hidden = false;
-  m.textContent = '이 브라우저에서는 WebGL2 를 쓸 수 없습니다. 최신 Chrome 또는 Edge 로 열어 주세요.';
-  throw new Error('no webgl2');
-}
 
-/* 정점 셰이더 — 정점 하나하나에 대해 실행됩니다 */
-const VS = `#version 300 es
-layout(location=0) in vec3 aPos;
-layout(location=1) in vec3 aNormal;
-uniform mat4 uM, uVP;
-uniform mat3 uN;
-out vec3 vN;
-void main(){
-  vN = uN * aNormal;
-  gl_Position = uVP * uM * vec4(aPos, 1.0);   // 여기가 M · v 입니다
-}`;
+/* 실제 위치와 같은 변환을 사용해 공전 경로를 샘플링한다. */
+const ORBITS = [
+  { matrix: moonMatrix, color: [0.65, 0.74, 0.88] },
+  { matrix: satelliteMatrix, color: [0.96, 0.72, 0.35] },
+].map(orbit => ({
+  color: orbit.color,
+  points: Array.from({ length: 72 }, (_, i) => Array.from(orbit.matrix(i / 4).slice(12, 15))),
+}));
 
-/* 프래그먼트 셰이더 — 픽셀 하나하나에 대해 실행됩니다 */
-const FS = `#version 300 es
-precision highp float;
-in vec3 vN;
-uniform vec3 uColor;
-out vec4 o;
-void main(){
-  float d = max(dot(normalize(vN), normalize(vec3(0.5, 0.8, 0.6))), 0.0);
-  o = vec4(pow(uColor * (0.28 + 0.72*d), vec3(1.0/2.2)), 1.0);
-}`;
+function createWebGLRenderer() {
 
-/* 선(축과 격자)용 셰이더 */
-const VSL = `#version 300 es
-layout(location=0) in vec3 aPos;
-uniform mat4 uVP, uM;
-void main(){ gl_Position = uVP * uM * vec4(aPos, 1.0); }`;
-const FSL = `#version 300 es
-precision highp float;
-uniform vec3 uColor;
-out vec4 o;
-void main(){ o = vec4(uColor, 1.0); }`;
+  /* 정점 셰이더 — 정점 하나하나에 대해 실행됩니다 */
+  const VS = `#version 300 es
+  layout(location=0) in vec3 aPos;
+  layout(location=1) in vec3 aNormal;
+  uniform mat4 uM, uVP;
+  uniform mat3 uN;
+  out vec3 vN;
+  void main(){
+    vN = uN * aNormal;
+    gl_Position = uVP * uM * vec4(aPos, 1.0);   // 여기가 M · v 입니다
+  }`;
 
-function compile(type, src) {
-  const s = gl.createShader(type);
-  gl.shaderSource(s, src.trim());
-  gl.compileShader(s);
-  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
-  return s;
-}
-function program(vs, fs) {
-  const p = gl.createProgram();
-  gl.attachShader(p, compile(gl.VERTEX_SHADER, vs));
-  gl.attachShader(p, compile(gl.FRAGMENT_SHADER, fs));
-  gl.linkProgram(p);
-  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
-  return p;
-}
-function uniforms(p, names) {
-  const u = {};
-  for (const n of names) u[n] = gl.getUniformLocation(p, n);
-  return u;
-}
-function upload(m) {
-  const vao = gl.createVertexArray();
-  gl.bindVertexArray(vao);
-  [['pos', 3, 0], ['nrm', 3, 1]].forEach(([key, size, loc]) => {
-    if (!m[key]) return;
-    const b = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, b);
-    gl.bufferData(gl.ARRAY_BUFFER, m[key], gl.STATIC_DRAW);
-    gl.enableVertexAttribArray(loc);
-    gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0);
+  /* 프래그먼트 셰이더 — 픽셀 하나하나에 대해 실행됩니다 */
+  const FS = `#version 300 es
+  precision highp float;
+  in vec3 vN;
+  uniform vec3 uColor;
+  out vec4 o;
+  void main(){
+    float d = max(dot(normalize(vN), normalize(vec3(0.5, 0.8, 0.6))), 0.0);
+    o = vec4(pow(uColor * (0.28 + 0.72*d), vec3(1.0/2.2)), 1.0);
+  }`;
+
+  /* 선(축과 격자)용 셰이더 */
+  const VSL = `#version 300 es
+  layout(location=0) in vec3 aPos;
+  uniform mat4 uVP, uM;
+  void main(){ gl_Position = uVP * uM * vec4(aPos, 1.0); }`;
+  const FSL = `#version 300 es
+  precision highp float;
+  uniform vec3 uColor;
+  out vec4 o;
+  void main(){ o = vec4(uColor, 1.0); }`;
+
+  function compile(type, src) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src.trim());
+    gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+    return s;
+  }
+  function program(vs, fs) {
+    const p = gl.createProgram();
+    gl.attachShader(p, compile(gl.VERTEX_SHADER, vs));
+    gl.attachShader(p, compile(gl.FRAGMENT_SHADER, fs));
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+    return p;
+  }
+  function uniforms(p, names) {
+    const u = {};
+    for (const n of names) u[n] = gl.getUniformLocation(p, n);
+    return u;
+  }
+  function upload(m) {
+    const vao = gl.createVertexArray();
+    gl.bindVertexArray(vao);
+    [['pos', 3, 0], ['nrm', 3, 1]].forEach(([key, size, loc]) => {
+      if (!m[key]) return;
+      const b = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, b);
+      gl.bufferData(gl.ARRAY_BUFFER, m[key], gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(loc);
+      gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0);
+    });
+    const ib = gl.createBuffer();
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, m.idx, gl.STATIC_DRAW);
+    gl.bindVertexArray(null);
+    return { vao, count: m.idx.length };
+  }
+
+  const prog = program(VS, FS);
+  const U = uniforms(prog, ['uM', 'uVP', 'uN', 'uColor']);
+  const progL = program(VSL, FSL);
+  const UL = uniforms(progL, ['uM', 'uVP', 'uColor']);
+
+  const MESH = {
+    sphere: upload(revolution(sphereProfile(1, 18), 28)),
+    satBody: upload(revolution(cylinderProfile(0.6, 1.2), 12)),
+    satPanel: upload({
+      pos: new Float32Array([ 0.6,-1.6,-0.06, 2.6,-1.6,-0.06, 2.6,1.6,-0.06, 0.6,1.6,-0.06,
+                              0.6,-1.6, 0.06, 2.6,-1.6, 0.06, 2.6,1.6, 0.06, 0.6,1.6, 0.06,
+                             -0.6,-1.6,-0.06,-2.6,-1.6,-0.06,-2.6,1.6,-0.06,-0.6,1.6,-0.06,
+                             -0.6,-1.6, 0.06,-2.6,-1.6, 0.06,-2.6,1.6, 0.06,-0.6,1.6, 0.06 ]),
+      nrm: new Float32Array([ 0,0,-1, 0,0,-1, 0,0,-1, 0,0,-1,  0,0,1, 0,0,1, 0,0,1, 0,0,1,
+                              0,0,-1, 0,0,-1, 0,0,-1, 0,0,-1,  0,0,1, 0,0,1, 0,0,1, 0,0,1 ]),
+      idx: new Uint16Array([0,1,2,0,2,3, 4,6,5,4,7,6, 8,9,10,8,10,11, 12,14,13,12,15,14]),
+    }),
+  };
+
+  /* 축과 격자용 선 버퍼 */
+  function lineBuf(cap) {
+    const vao = gl.createVertexArray();
+    gl.bindVertexArray(vao);
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, cap*12, gl.DYNAMIC_DRAW);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+    gl.bindVertexArray(null);
+    return { vao, buf, data: new Float32Array(cap*3), n: 0 };
+  }
+  function putLines(L, n) {
+    gl.bindBuffer(gl.ARRAY_BUFFER, L.buf);
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, L.data.subarray(0, n*3));
+    L.n = n;
+  }
+  const IDENT = M4.identity(M4.create());
+  function drawLines(L, color, vp, m) {
+    if (!L.n) return;
+    gl.useProgram(progL);
+    gl.uniformMatrix4fv(UL.uVP, false, vp);
+    gl.uniformMatrix4fv(UL.uM, false, m || IDENT);
+    gl.uniform3fv(UL.uColor, color);
+    gl.bindVertexArray(L.vao);
+    gl.drawArrays(gl.LINES, 0, L.n);
+    gl.bindVertexArray(null);
+  }
+  const gridBuf = lineBuf(400), axesBuf = lineBuf(24);
+  const orbitBuffers = ORBITS.map(({ points, color }) => {
+    const buffer = lineBuf(points.length * 2);
+    points.forEach((point, index) => {
+      buffer.data.set(point, index * 6);
+      buffer.data.set(points[(index + 1) % points.length], index * 6 + 3);
+    });
+    putLines(buffer, points.length * 2);
+    return { buffer, color };
   });
-  const ib = gl.createBuffer();
-  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
-  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, m.idx, gl.STATIC_DRAW);
-  gl.bindVertexArray(null);
-  return { vao, count: m.idx.length };
+
+  return function render(vp, t) {
+    gl.viewport(0, 0, cv.width, cv.height);
+    gl.enable(gl.DEPTH_TEST);
+    gl.clearColor(0.04, 0.05, 0.08, 1);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    const rx = RANGE.x, ry = RANGE.y, rz = RANGE.z;
+    // 격자와 축
+    let k = 0;
+    for (let i = 0; i <= 8; i++) {
+      const u = -1 + 2*i/8;
+      gridBuf.data.set([u*rx,-ry,0, u*rx,ry,0, -rx,u*ry,0, rx,u*ry,0], k);
+      k += 12;
+    }
+    putLines(gridBuf, k/3);
+    drawLines(gridBuf, [0.14,0.18,0.26], vp);
+    axesBuf.data.set([-rx,0,0, rx,0,0,  0,-ry,0, 0,ry,0,  0,0,-rz, 0,0,rz]);
+    putLines(axesBuf, 6);
+    drawLines(axesBuf, [0.34,0.40,0.50], vp);
+    for (const { buffer, color } of orbitBuffers) drawLines(buffer, color, vp);
+
+    // 물체 — 여기서 1번에서 만든 변환 함수를 부릅니다
+    gl.useProgram(prog);
+    gl.uniformMatrix4fv(U.uVP, false, vp);
+    for (const o of OBJECTS) {
+      const M = o.matrix(t);                       // ← 내가 설계한 변환
+      gl.uniformMatrix4fv(U.uM, false, M);
+      gl.uniformMatrix3fv(U.uN, false, M4.normalFrom(M));
+      gl.uniform3fv(U.uColor, o.color);
+      if (o.shape === 'satellite') {
+        gl.bindVertexArray(MESH.satBody.vao);
+        gl.drawElements(gl.TRIANGLES, MESH.satBody.count, gl.UNSIGNED_SHORT, 0);
+        gl.uniform3f(U.uColor, 0.28, 0.36, 0.62);
+        gl.bindVertexArray(MESH.satPanel.vao);
+        gl.drawElements(gl.TRIANGLES, MESH.satPanel.count, gl.UNSIGNED_SHORT, 0);
+      } else {
+        gl.bindVertexArray(MESH.sphere.vao);
+        gl.drawElements(gl.TRIANGLES, MESH.sphere.count, gl.UNSIGNED_SHORT, 0);
+      }
+    }
+    gl.bindVertexArray(null);
+
+  };
 }
 
-const prog = program(VS, FS);
-const U = uniforms(prog, ['uM', 'uVP', 'uN', 'uColor']);
-const progL = program(VSL, FSL);
-const UL = uniforms(progL, ['uM', 'uVP', 'uColor']);
+/* WebGL2를 사용할 수 없는 환경에서도 같은 변환과 시점을 사용한다. */
+function createCanvasRenderer() {
+  const ctx = cv.getContext('2d');
+  if (!ctx) return null;
 
-const MESH = {
-  sphere: upload(revolution(sphereProfile(1, 18), 28)),
-  satBody: upload(revolution(cylinderProfile(0.6, 1.2), 12)),
-  satPanel: upload({
-    pos: new Float32Array([ 0.6,-1.6,-0.06, 2.6,-1.6,-0.06, 2.6,1.6,-0.06, 0.6,1.6,-0.06,
-                            0.6,-1.6, 0.06, 2.6,-1.6, 0.06, 2.6,1.6, 0.06, 0.6,1.6, 0.06,
-                           -0.6,-1.6,-0.06,-2.6,-1.6,-0.06,-2.6,1.6,-0.06,-0.6,1.6,-0.06,
-                           -0.6,-1.6, 0.06,-2.6,-1.6, 0.06,-2.6,1.6, 0.06,-0.6,1.6, 0.06 ]),
-    nrm: new Float32Array([ 0,0,-1, 0,0,-1, 0,0,-1, 0,0,-1,  0,0,1, 0,0,1, 0,0,1, 0,0,1,
-                            0,0,-1, 0,0,-1, 0,0,-1, 0,0,-1,  0,0,1, 0,0,1, 0,0,1, 0,0,1 ]),
-    idx: new Uint16Array([0,1,2,0,2,3, 4,6,5,4,7,6, 8,9,10,8,10,11, 12,14,13,12,15,14]),
-  }),
-};
+  const cssColor = color => 'rgb(' + color.map(value => Math.round(value * 255)).join(',') + ')';
+  function project(matrix, [x, y, z]) {
+    const depth = matrix[3] * x + matrix[7] * y + matrix[11] * z + matrix[15];
+    if (depth <= 0.002) return null;
+    return {
+      x: (1 + (matrix[0] * x + matrix[4] * y + matrix[8] * z + matrix[12]) / depth) * cv.width / 2,
+      y: (1 - (matrix[1] * x + matrix[5] * y + matrix[9] * z + matrix[13]) / depth) * cv.height / 2,
+      depth,
+    };
+  }
 
-/* 축과 격자용 선 버퍼 */
-function lineBuf(cap) {
-  const vao = gl.createVertexArray();
-  gl.bindVertexArray(vao);
-  const buf = gl.createBuffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-  gl.bufferData(gl.ARRAY_BUFFER, cap*12, gl.DYNAMIC_DRAW);
-  gl.enableVertexAttribArray(0);
-  gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
-  gl.bindVertexArray(null);
-  return { vao, buf, data: new Float32Array(cap*3), n: 0 };
+  function strokePath(vp, points, color, close = false) {
+    const screen = points.map(point => project(vp, point));
+    ctx.beginPath();
+    let previous = null;
+    for (const point of screen) {
+      if (point) {
+        if (previous) ctx.lineTo(point.x, point.y);
+        else ctx.moveTo(point.x, point.y);
+      }
+      previous = point;
+    }
+    if (close && screen[0] && previous) ctx.lineTo(screen[0].x, screen[0].y);
+    ctx.strokeStyle = color;
+    ctx.stroke();
+  }
+
+  return function render(vp, t) {
+    ctx.fillStyle = '#0a0d14';
+    ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.lineWidth = window.devicePixelRatio || 1;
+    const { x: rx, y: ry, z: rz } = RANGE;
+    for (let i = -4; i <= 4; i++) {
+      const x = i * rx / 4, y = i * ry / 4;
+      strokePath(vp, [[x, -ry, 0], [x, ry, 0]], '#242e42');
+      strokePath(vp, [[-rx, y, 0], [rx, y, 0]], '#242e42');
+    }
+    strokePath(vp, [[-rx, 0, 0], [rx, 0, 0]], '#576680');
+    strokePath(vp, [[0, -ry, 0], [0, ry, 0]], '#576680');
+    strokePath(vp, [[0, 0, -rz], [0, 0, rz]], '#576680');
+    for (const { points, color } of ORBITS) strokePath(vp, points, cssColor(color), true);
+
+    const bodies = OBJECTS.map(object => {
+      const model = object.matrix(t);
+      const position = project(vp, model.slice(12, 15));
+      return { object, model, position };
+    }).filter(body => body.position).sort((a, b) => b.position.depth - a.position.depth);
+
+    for (const { object, model, position } of bodies) {
+      const scale = Math.hypot(model[0], model[1], model[2]);
+      const radius = Math.max(2 * ctx.lineWidth, scale * Math.min(cv.width, cv.height) / (2 * Math.tan(Math.PI / 8) * position.depth));
+      const { x, y } = position;
+      if (object.shape === 'satellite') {
+        ctx.fillStyle = '#718bc6';
+        ctx.fillRect(x - 2.6 * radius, y - radius / 2, 5.2 * radius, radius);
+      }
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, 2 * Math.PI);
+      ctx.fillStyle = cssColor(object.color);
+      ctx.fill();
+    }
+  };
 }
-function putLines(L, n) {
-  gl.bindBuffer(gl.ARRAY_BUFFER, L.buf);
-  gl.bufferSubData(gl.ARRAY_BUFFER, 0, L.data.subarray(0, n*3));
-  L.n = n;
-}
-const IDENT = M4.identity(M4.create());
-function drawLines(L, color, vp, m) {
-  if (!L.n) return;
-  gl.useProgram(progL);
-  gl.uniformMatrix4fv(UL.uVP, false, vp);
-  gl.uniformMatrix4fv(UL.uM, false, m || IDENT);
-  gl.uniform3fv(UL.uColor, color);
-  gl.bindVertexArray(L.vao);
-  gl.drawArrays(gl.LINES, 0, L.n);
-  gl.bindVertexArray(null);
-}
-const gridBuf = lineBuf(400), axesBuf = lineBuf(24);
 
 /* ══════════════════════════════════════════════════════════════════════════
    5. 카메라 — 마우스로 돌려 보기
    ══════════════════════════════════════════════════════════════════════════ */
-const cam = { yaw: 0.7, pitch: 0.42, dist: 9 };
+const cam = { yaw: 0.7, pitch: 0.42, dist: 4.5 };
 let dragging = false, px = 0, py = 0;
 
 cv.addEventListener('pointerdown', e => {
@@ -405,57 +543,26 @@ function frame(now) {
   const dpr = window.devicePixelRatio || 1;
   const w = Math.floor(cv.clientWidth * dpr), h = Math.floor(cv.clientHeight * dpr);
   if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
-  gl.viewport(0, 0, cv.width, cv.height);
-
-  gl.enable(gl.DEPTH_TEST);
-  gl.clearColor(0.04, 0.05, 0.08, 1);
-  gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-
   const rx = RANGE.x, ry = RANGE.y, rz = RANGE.z;
   const R = Math.max(rx, ry, rz);
-
-  // 뷰 · 투영 행렬
   M4.lookAt(view, cameraEye(), [0,0,0], [0,0,1]);
-  M4.perspective(proj, Math.PI/4, cv.width/cv.height, R*0.002, R*60);
+  const aspect = cv.width / cv.height;
+  const fov = 2 * Math.atan(Math.tan(Math.PI / 8) / Math.min(1, aspect));
+  M4.perspective(proj, fov, aspect, R*0.002, R*60);
   M4.multiply(vp, proj, view);
-
-  // 격자와 축
-  let k = 0;
-  for (let i = 0; i <= 8; i++) {
-    const u = -1 + 2*i/8;
-    gridBuf.data.set([u*rx,-ry,0, u*rx,ry,0, -rx,u*ry,0, rx,u*ry,0], k);
-    k += 12;
-  }
-  putLines(gridBuf, k/3);
-  drawLines(gridBuf, [0.14,0.18,0.26], vp);
-  axesBuf.data.set([-rx,0,0, rx,0,0,  0,-ry,0, 0,ry,0,  0,0,-rz, 0,0,rz]);
-  putLines(axesBuf, 6);
-  drawLines(axesBuf, [0.34,0.40,0.50], vp);
-
-  // 물체 — 여기서 1번에서 만든 변환 함수를 부릅니다
-  gl.useProgram(prog);
-  gl.uniformMatrix4fv(U.uVP, false, vp);
-  for (const o of OBJECTS) {
-    const M = o.matrix(t);                       // ← 내가 설계한 변환
-    gl.uniformMatrix4fv(U.uM, false, M);
-    gl.uniformMatrix3fv(U.uN, false, M4.normalFrom(M));
-    gl.uniform3fv(U.uColor, o.color);
-    if (o.shape === 'satellite') {
-      gl.bindVertexArray(MESH.satBody.vao);
-      gl.drawElements(gl.TRIANGLES, MESH.satBody.count, gl.UNSIGNED_SHORT, 0);
-      gl.uniform3f(U.uColor, 0.28, 0.36, 0.62);
-      gl.bindVertexArray(MESH.satPanel.vao);
-      gl.drawElements(gl.TRIANGLES, MESH.satPanel.count, gl.UNSIGNED_SHORT, 0);
-    } else {
-      gl.bindVertexArray(MESH.sphere.vao);
-      gl.drawElements(gl.TRIANGLES, MESH.sphere.count, gl.UNSIGNED_SHORT, 0);
-    }
-  }
-  gl.bindVertexArray(null);
+  render(vp, t);
 
   requestAnimationFrame(frame);
 }
-requestAnimationFrame(frame);
+const render = gl ? createWebGLRenderer() : createCanvasRenderer();
+if (render) {
+  requestAnimationFrame(frame);
+} else {
+  const message = document.getElementById('msg');
+  message.hidden = false;
+  message.textContent = '이 브라우저에서는 그래픽 화면을 표시할 수 없습니다.';
+}
+
 </script>
 </body>
 </html>
