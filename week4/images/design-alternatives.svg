@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 260" role="img" aria-labelledby="title">
+  <title id="title">관찰 인터페이스 대안 스케치</title>
+  <rect width="840" height="260" rx="14" fill="#f2f6fa"/>
+  <g font-family="sans-serif" fill="#1a334a" text-anchor="middle">
+    <g font-size="18" font-weight="bold"><text x="214" y="34">대안 A · 큰 화면과 시점 전환</text><text x="625" y="34">대안 B · 위치와 상세를 나란히 표시</text></g>
+    <g fill="#fff" stroke="#63839c" stroke-width="2">
+      <rect x="28" y="54" width="376" height="178" rx="8"/>
+      <rect x="438" y="54" width="374" height="178" rx="8"/>
+      <rect x="42" y="68" width="222" height="150" rx="5" fill="#e7f0f8"/>
+      <rect x="276" y="68" width="113" height="150" rx="5"/>
+      <rect x="452" y="68" width="168" height="108" rx="5" fill="#e7f0f8"/>
+      <rect x="630" y="68" width="168" height="108" rx="5" fill="#e7f0f8"/>
+      <rect x="452" y="187" width="346" height="31" rx="5"/>
+    </g>
+    <g font-size="15">
+      <text x="153" y="133">단일 3D 화면</text><text x="153" y="155">명판 ↔ 위치 / 직교 비교</text>
+      <text x="332" y="116">지점 목록</text><text x="332" y="143">좌·우 회전</text><text x="332" y="170">진행 상태</text>
+      <text x="535" y="127">전체 지도</text><text x="713" y="127">상세 화면</text><text x="625" y="207">지점 목록과 관찰 상태</text>
+    </g>
+  </g>
+</svg>

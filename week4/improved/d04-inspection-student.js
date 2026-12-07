@@ -11,6 +11,8 @@
   const visited = new Set();
   let activeIndex = -1;
   let orthographic = null;
+  let signView = null;
+  let locationYaw = 0;
 
   function button(label, handler, parent = ui) {
     const element = document.createElement('button');
@@ -26,17 +28,28 @@
   const guide = document.querySelector('#comparison-guide');
   const hiddenToggle = document.querySelector('#show-context');
   const complete = document.querySelector('#complete-task');
+  const locationControls = document.querySelector('#location-controls');
+  const locationMode = document.querySelector('#location-mode');
+  const marker = document.querySelector('#location-marker');
+  const turnLeft = document.querySelector('#turn-left');
+  const turnRight = document.querySelector('#turn-right');
   const points = tasks.map((task, index) => button(task.id + ' ' + task.name, () => select(index)));
   document.querySelector('#next-task').addEventListener('click', () => select(Math.min(activeIndex + 1, tasks.length - 1)));
   document.querySelector('#previous-task').addEventListener('click', () => select(Math.max(activeIndex - 1, 0)));
 
   function updateStatus() {
     const task = tasks[activeIndex];
-    status.textContent = (task ? task.id + ' ' + task.name : '전체 보기') + ' · 확인 ' + visited.size + '/' + tasks.length;
+    const viewName = signView === 'location' ? ' · 위치' : signView === 'detail' ? ' · 명판' : '';
+    status.textContent = (task ? task.id + ' ' + task.name : '전체 보기') + viewName + ' · 확인 ' + visited.size + '/' + tasks.length;
     complete.disabled = !task || visited.has(task.id);
     hiddenToggle.disabled = !orthographic;
     hiddenToggle.textContent = hidden.size ? '주변 구조 복원' : '비교 대상만 표시';
     guide.hidden = !orthographic;
+    locationControls.hidden = !task || Boolean(task.members);
+    locationMode.textContent = signView === 'location' ? '명판 읽기' : '위치 보기';
+    turnLeft.disabled = turnRight.disabled = signView !== 'location';
+    marker.hidden = signView !== 'location';
+    if (!marker.hidden) marker.textContent = task.id + ' ▾';
     points.forEach((point, index) => {
       point.setAttribute('aria-pressed', String(index === activeIndex));
       point.classList.toggle('is-complete', visited.has(tasks[index].id));
@@ -50,10 +63,48 @@
     }
   }
 
+  function fitSignView() {
+    const task = tasks[activeIndex];
+    const aspect = canvas.clientWidth / Math.max(1, canvas.clientHeight) || 1;
+    state.target = [...task.position];
+    state.fov = 45;
+    if (signView === 'location') {
+      const halfYaw = (task.yaw + locationYaw) / 2;
+      const halfPitch = -0.17;
+      state.distance = Math.max(22, 14 / aspect);
+      state.rotation = [
+        Math.cos(halfYaw) * Math.sin(halfPitch),
+        Math.sin(halfYaw) * Math.cos(halfPitch),
+        -Math.sin(halfYaw) * Math.sin(halfPitch),
+        Math.cos(halfYaw) * Math.cos(halfPitch),
+      ];
+    } else {
+      const [width, height] = task.size;
+      const halfExtent = Math.max(width / aspect, height) / 2;
+      state.distance = Math.max(.23, halfExtent / Math.tan(Math.PI / 8) * 1.85);
+      state.rotation = [0, Math.sin(task.yaw / 2), 0, Math.cos(task.yaw / 2)];
+    }
+  }
+
+  locationMode.addEventListener('click', () => {
+    signView = signView === 'location' ? 'detail' : 'location';
+    state.actions++;
+    updateStatus();
+  });
+
+  for (const [control, step] of [[turnLeft, -1], [turnRight, 1]]) {
+    control.addEventListener('click', () => {
+      locationYaw = (locationYaw + step * Math.PI / 6) % (2 * Math.PI);
+      state.actions++;
+    });
+  }
+
   function select(index) {
     const task = tasks[index];
     activeIndex = index;
     orthographic = null;
+    signView = null;
+    locationYaw = Math.PI / 6;
     hidden.clear();
     state.target = [...task.position];
     state.fov = 45;
@@ -70,11 +121,8 @@
       guide.textContent = sideView ? '오른쪽 직교 · 가로 −Z · 세로 Y · 격자 1m' : '전면 직교 · 가로 X · 세로 Y · 격자 1m';
       isolate(task);
     } else {
-      const aspect = canvas.clientWidth / Math.max(1, canvas.clientHeight) || 1;
-      const [width, height] = task.size;
-      const halfExtent = Math.max(width / aspect, height) / 2;
-      state.distance = Math.max(.23, halfExtent / Math.tan(Math.PI / 8) * 1.85);
-      state.rotation = [0, Math.sin(task.yaw / 2), 0, Math.cos(task.yaw / 2)];
+      signView = 'detail';
+      fitSignView();
     }
     state.actions++;
     updateStatus();
@@ -95,6 +143,7 @@
 
   function leaveComparison() {
     orthographic = null;
+    signView = null;
     hidden.clear();
     updateStatus();
   }
@@ -120,6 +169,7 @@
 
   viewer.render = () => {
     if (!orthographic) {
+      if (signView) fitSignView();
       viewer.drawView(controls.camera());
       return;
     }

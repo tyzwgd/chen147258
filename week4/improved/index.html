@@ -11,9 +11,11 @@ canvas:focus-visible{outline:2px solid var(--d-accent);outline-offset:-2px}.read
 #student-ui{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
 #student-ui button[aria-pressed=true]{outline:2px solid #3773a8;outline-offset:-2px}
 #student-ui .is-complete{border-left:4px solid #348452}
+#location-marker{position:absolute;left:50%;top:50%;transform:translate(-50%,-100%);padding:.2rem .5rem;border-radius:.25rem;background:#173b58;color:white;pointer-events:none}
+#location-controls{margin:.75rem 0}
 </style></head><body>
 <div class="wrap"><div class="stage">
-<div class="viewport"><canvas id="cv" tabindex="0" aria-label="다층 연구시설의 3차원 모델. 드래그로 회전, Shift 드래그로 이동, 휠로 확대">WebGL2를 지원하는 브라우저에서 실행하세요.</canvas><div id="comparison-guide" hidden></div></div>
+<div class="viewport"><canvas id="cv" tabindex="0" aria-label="다층 연구시설의 3차원 모델. 드래그로 회전, Shift 드래그로 이동, 휠로 확대">WebGL2를 지원하는 브라우저에서 실행하세요.</canvas><div id="comparison-guide" hidden></div><span id="location-marker" aria-hidden="true" hidden></span></div>
 <p class="instructions">드래그: 트랙볼 회전 · Shift+드래그 / 오른쪽 드래그: 평행 이동 · 휠: 거리 조절<br>키보드 방향키: 회전 · + / −: 거리 조절 · Home: 전체 보기</p>
 <pre class="readings" id="readings"></pre></div>
 <div class="panel"><h1>복합 연구시설 관찰</h1><p class="sub">지점을 선택해 명판과 주변 장치를 확인하세요. O1·O2는 직교 화면에서 비교합니다.</p>
@@ -26,6 +28,10 @@ canvas:focus-visible{outline:2px solid var(--d-accent);outline-offset:-2px}.read
 <button class="btn" type="button" id="show-context">비교 대상만 표시</button>
 </div>
 <div id="student-ui"></div>
+<div id="location-controls" hidden>
+<div class="actions"><button class="btn" type="button" id="location-mode">위치 보기</button></div>
+<div class="actions"><button class="btn" type="button" id="turn-left" aria-label="왼쪽으로 30도 회전">왼쪽 30°</button><button class="btn" type="button" id="turn-right" aria-label="오른쪽으로 30도 회전">오른쪽 30°</button></div>
+</div>
 <details><summary>관찰 과제 8개</summary><ol class="tasks" id="tasks"></ol></details>
 <p class="note">건물 규모 약 20m · 가장 작은 명판 폭 0.28m. 전체 보기와 세부 관찰에 필요한 시점이 다릅니다. 명판은 한쪽 면에만 글자가 있습니다. O1·O2는 글자가 아니라 높이·폭·돌출을 비교하는 과제입니다.</p>
 
