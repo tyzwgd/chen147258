@@ -48,16 +48,41 @@
     }
   }
   gl.enable(gl.DEPTH_TEST);
-  let started=null,last='';
+  let started=null,finished=null,last='';
   const api={canvas,gl,model,controls,hidden,drawView,render:null};window.InspectionViewer=api;
   document.querySelector('#home').addEventListener('click',()=>{controls.home();controls.state.actions++;});
-  document.querySelector('#measure').addEventListener('click',()=>{started=performance.now();controls.state.actions=0;});
+  const stop = document.querySelector('#stop-measure');
+  stop.disabled = true;
+  document.querySelector('#measure').addEventListener('click', () => {
+    started = performance.now();
+    finished = null;
+    controls.state.actions = 0;
+    controls.state.zooms = 0;
+    stop.disabled = false;
+  });
+  stop.addEventListener('click', () => {
+    finished = {
+      seconds: (performance.now() - started) / 1000,
+      actions: controls.state.actions,
+      zooms: controls.state.zooms,
+    };
+    stop.disabled = true;
+  });
   for(const p of model.tasks){const li=document.createElement('li');const title=document.createElement('strong');title.textContent=p.id+' '+p.name;li.append(title,document.createElement('br'),document.createTextNode(p.task));document.querySelector('#tasks').appendChild(li);}
   D.loop(()=>{
     const r=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2),w=Math.max(1,Math.round(r.width*dpr)),h=Math.max(1,Math.round(r.height*dpr));
     if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
     if(api.render)api.render(api);else drawView(controls.camera());
-    const s=controls.state,value=`기본 트랙볼 · 거리 ${s.distance.toFixed(2)}m · FOV ${s.fov}°\n회전 중심 (${s.target.map(v=>v.toFixed(2)).join(', ')})\n측정 ${started===null?'시작 전':((performance.now()-started)/1000).toFixed(0)+'초'} · 기본 조작 ${s.actions}회`;
+    const s = controls.state;
+    const result = finished || (started === null ? null : {
+      seconds: (performance.now() - started) / 1000,
+      actions: s.actions,
+      zooms: s.zooms,
+    });
+    const stats = result
+      ? result.seconds.toFixed(1) + '초 · 조작 ' + result.actions + '회 · 확대/축소 입력 ' + result.zooms + '회'
+      : '시작 전';
+    const value = '거리 ' + s.distance.toFixed(2) + 'm · FOV ' + s.fov + '°\n측정 ' + stats;
     if(value!==last){read.textContent=value;last=value;}
   });
 })();

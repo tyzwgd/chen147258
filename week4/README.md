@@ -1,15 +1,5 @@
-# Week 4 — 카메라와 투영
+# Week 4 · 카메라와 투영
 
-[Baseline](baseline/index.html) | [Improved](improved/index.html)
-
-P1~P6 카메라 이동, O1/O2 직교 투영 및 전체 보기. 원본 모델과 명판 유지.
-
-## 실측 기록
-동일한 8개 관찰 과제를 각 버전에서 수행하고 측정 시작 버튼을 이용해 기록한다.
-
-|버전|시간(초)|조작 횟수|완료 수|
-|---|---|---|---|
-|Baseline|미측정|미측정|미측정|
-|Improved|미측정|미측정|미측정|
-
-실제 화면과 명판 가독성 검증 및 캡처는 아직 필요하다.
+- [기본 버전 실행](https://tyzwgd.github.io/chen147258/week4/baseline/)
+- [개선 버전 실행](https://tyzwgd.github.io/chen147258/week4/improved/)
+- [관찰·설계·비교 보고서](week4.md)
