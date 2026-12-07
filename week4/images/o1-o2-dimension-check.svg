@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 465" role="img" aria-labelledby="title desc">
+<title id="title">O1·O2 모델 치수 검증도</title>
+<desc id="desc">O1 두 패널의 폭은 각각 1.2m이고 상단 높이는 3.4m이다. O2에서 파랑 A의 전면은 z=1.0m, 주황 B는 z=0.4m이며 A가 0.6m 더 돌출된다.</desc>
+<defs><marker id="arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto-start-reverse"><path d="M0 0 6 3 0 6Z" fill="#283747"/></marker></defs>
+<rect width="960" height="465" fill="#f4f6f9"/>
+<g font-family="sans-serif" fill="#18283a">
+<text x="24" y="36" font-size="24" font-weight="700">O1·O2 모델 치수 검증도</text>
+<text x="24" y="60" font-size="14" fill="#45576a">모델 좌표에서 계산한 정투영 도식 · 두 도식의 축척 동일</text>
+<rect x="24" y="78" width="443" height="335" rx="12" fill="#fff" stroke="#d4dce5"/>
+<rect x="483" y="78" width="453" height="335" rx="12" fill="#fff" stroke="#d4dce5"/>
+<text x="45" y="113" font-size="19" font-weight="700">O1 · 정면에서 폭과 상단 높이 비교</text>
+<text x="504" y="113" font-size="19" font-weight="700">O2 · 오른쪽에서 전면 돌출 비교</text>
+<g fill="none" stroke="#63778d" stroke-width="1.3" stroke-dasharray="5 4">
+
+<path d="M77 151H434M612 259V351M648 187V351"/>
+</g>
+<g stroke="#283747" stroke-width="1.5" fill="none">
+<path d="M84 355H427M84 355V146" marker-end="url(#arrow)"/>
+<path d="M114 252V276M186 252V276M294 252V276M366 252V276"/>
+<path d="M114 269H186M294 269H366" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+<path d="M524 351H904M612 344V358M648 344V358M672 344V358"/>
+<path d="M612 307H648" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+<path d="M624 145H528" marker-end="url(#arrow)"/>
+</g>
+<rect x="114" y="151" width="72" height="96" rx="2" fill="#16639f"/>
+<rect x="294" y="151" width="72" height="96" rx="2" fill="#b95713"/>
+<rect x="612" y="217" width="120" height="42" rx="2" fill="#16639f"/>
+<rect x="648" y="145" width="120" height="42" rx="2" fill="#b95713"/>
+<g font-size="19" font-weight="700" text-anchor="middle" fill="#fff">
+<text x="150" y="206">A</text><text x="330" y="206">B</text><text x="672" y="244">A</text><text x="708" y="172">B</text>
+</g>
+<g font-size="14">
+<text x="429" y="144" text-anchor="end" fill="#45576a">상단 y = 3.4 m</text>
+<text x="150" y="292" text-anchor="middle">1.2 m</text><text x="330" y="292" text-anchor="middle">1.2 m</text>
+<text x="74" y="361" text-anchor="end">0</text><text x="430" y="361">x</text>
+<text x="529" y="137">건물 앞쪽 (+z)</text>
+<text x="630" y="297" text-anchor="middle" font-weight="700">0.6 m</text>
+<text x="609" y="375" text-anchor="end" fill="#16639f">1.0</text><text x="648" y="375" text-anchor="middle" fill="#a1490c">0.4</text>
+<text x="676" y="375">0</text><text x="887" y="375">z (m)</text>
+<text x="45" y="394" fill="#45576a">x 방향 폭 · y 방향 상단 높이</text>
+<text x="504" y="394" fill="#45576a">점선은 A·B의 전면 끝을 공통 z축에 표시한다.</text>
+<text x="24" y="444" fill="#45576a">출처 · d04-inspection-model.js, o1-a·o1-b·o2-a·o2-b</text>
+</g></g></svg>
