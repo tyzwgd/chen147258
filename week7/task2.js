@@ -324,6 +324,12 @@
   auto.textContent='자동 측정 및 저장 (고정 화면)';
   const exportBtn=document.querySelector('#export');
   const evidenceKey=keyName+'.evidence';
+  const saved=document.querySelector('#saved');
+  function showExport(message){
+    exportBtn.hidden=false;
+    exportBtn.disabled=running || !evidence;
+    if(saved)saved.textContent=message;
+  }
   function capture(){
     draw(2);
     const canvas=document.createElement('canvas');
@@ -333,11 +339,15 @@
   }
   let evidence=null;
   try{evidence=JSON.parse(localStorage.getItem(evidenceKey));}catch{}
-  if(evidence && initialProfile.mode==='2' && evidence.log===log.textContent){
+  if(evidence && Array.isArray(evidence.pictures) && typeof evidence.log==='string'){
+    log.textContent=evidence.log;
     document.querySelector('#device').value=evidence.device||'';
     document.querySelector('#power').value=evidence.power||'확인 불가';
-    evidence.pictures.push(['새로고침 후 · '+document.querySelector('#profile').textContent,capture()]);
-    exportBtn.hidden=false;
+    if(initialProfile.mode==="2")evidence.pictures.push(['새로고침 후 · '+document.querySelector('#profile').textContent,capture()]);
+    showExport(initialProfile.mode==='2'?'저장 완료 · 새로고침 후 설정 적용됨':'기존 측정 결과를 불러왔습니다.');
+  }else{
+    evidence=null;
+    showExport('이 브라우저에 저장된 이미지가 없습니다.');
   }
   exportBtn.onclick=async()=>{
     const c=document.createElement('canvas'),ctx=c.getContext('2d');
@@ -364,13 +374,13 @@
     if(running){stop=true;auto.textContent='현재 측정 후 중단';return;}
     if(measuring)return;
     running=true;measuring=true;stop=false;
-    const previous={...S}, oldLog=log.textContent, wasHidden=exportBtn.hidden;
+    const previous={...S}, oldLog=log.textContent, oldMessage=saved?.textContent;
     status.textContent='측정 중에는 화면이 고정됩니다. 탭을 벗어나면 중단됩니다.';
     const controls=[...document.querySelectorAll('#ui input,#ui select,#measure,#device,#power')];
     controls.forEach(c=>c.disabled=true);
     auto.textContent='중단';
     const trials=[[640,8,2,true],[320,4,1,false],[640,8,2,false],[960,8,2,true],[1280,8,2,true],[1920,8,2,true],[640,16,2,true],[640,32,2,true],[640,8,3,true],[640,8,4,true]];
-    exportBtn.hidden=true;
+    showExport('측정 중 · 완료 후 저장할 수 있습니다.');
     const data=[], pictures=[];
     const format=p=>[p.resolution+'×'+p.resolution*9/16,p.samples,p.bounces,p.advanced?'ON':'OFF'].join('/');
     const info=gl.getExtension('WEBGL_debug_renderer_info');
@@ -420,13 +430,16 @@
       localStorage.setItem(evidenceKey,JSON.stringify({device,power:document.querySelector('#power').value,log:log.textContent,pictures,date:new Date().toLocaleString()}));
       localStorage.setItem(keyName+'.log',log.textContent);
       localStorage.setItem(keyName,JSON.stringify(best.config));
+      evidence=JSON.parse(localStorage.getItem(evidenceKey));
       apply(best.config);
       result.textContent='저장 완료 · 새로고침으로 자동 적용을 확인하세요.';
       document.querySelector('#profile').textContent='저장된 실측 설정 · '+format(best.config);
-    }catch(e){apply(previous);log.textContent=oldLog;exportBtn.hidden=wasHidden;result.textContent=e.message+' · 이전 설정 유지';}
+    }catch(e){apply(previous);log.textContent=oldLog;if(saved)saved.textContent=oldMessage;result.textContent=e.message+' · 이전 설정 유지';}
     finally{
       draw(Number(S.mode),true);lastKey=[S.mode,S.resolution,S.samples,S.bounces,S.advanced].join('|');
-      controls.forEach(c=>c.disabled=false);measuring=false;running=false;auto.textContent='자동 측정 및 저장 (고정 화면)';
+      controls.forEach(c=>c.disabled=false);measuring=false;running=false;
+      showExport(result.textContent.startsWith('저장 완료')?'저장 완료 · 새로고침하면 자동 적용 화면도 포함됩니다.':oldMessage);
+      auto.textContent='자동 측정 및 저장 (고정 화면)';
       status.textContent='측정 기록은 이 브라우저에만 저장됩니다.';
     }
   };
