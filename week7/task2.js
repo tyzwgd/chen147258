@@ -317,6 +317,8 @@
   let evidence=null;
   try{evidence=JSON.parse(localStorage.getItem(evidenceKey));}catch{}
   if(evidence && initialProfile.mode==='2' && evidence.log===log.textContent){
+    document.querySelector('#device').value=evidence.device||'';
+    document.querySelector('#power').value=evidence.power||'확인 불가';
     evidence.pictures.push(['새로고침 후 · '+document.querySelector('#profile').textContent,capture()]);
     exportBtn.hidden=false;
   }
@@ -344,7 +346,7 @@
   auto.onclick=async()=>{
     if(running){stop=true;auto.textContent='현재 측정 후 중단';return;}
     running=true;measuring=true;stop=false;
-    const controls=[...document.querySelectorAll('#ui input,#ui select,#measure')];
+    const controls=[...document.querySelectorAll('#ui input,#ui select,#measure,#device,#power')];
     controls.forEach(c=>c.disabled=true);
     auto.textContent='중단';
     const trials=[[640,8,2,true],[320,4,1,false],[640,8,2,false],[960,8,2,true],[1280,8,2,true],[1920,8,2,true],[640,16,2,true],[640,32,2,true],[640,8,3,true],[640,8,4,true]];
@@ -393,7 +395,7 @@
       const valid=data.filter(r=>r.times[2]<=100);
       const best=valid.length?valid.sort((x,y)=>y.score-x.score)[0]:data.sort((x,y)=>x.times[2]-y.times[2])[0];
       log.textContent+=(valid.length?'선택':'100 ms 초과 · 최단 시간')+' · '+format(best.config);
-      localStorage.setItem(evidenceKey,JSON.stringify({log:log.textContent,pictures,date:new Date().toLocaleString()}));
+      localStorage.setItem(evidenceKey,JSON.stringify({device,power:document.querySelector('#power').value,log:log.textContent,pictures,date:new Date().toLocaleString()}));
       localStorage.setItem(keyName+'.log',log.textContent);
       localStorage.setItem(keyName,JSON.stringify(best.config));
       apply(best.config);

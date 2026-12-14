@@ -162,7 +162,32 @@
 
   function context(canvas) {
     const gl = canvas.getContext('webgl2', { antialias: true });
-    if (!gl) fail('이 브라우저에서는 WebGL2를 사용할 수 없습니다.\n크롬 또는 엣지 최신 버전에서 열어 주세요.');
+    if (!gl) {
+      const first = !!document.querySelector('#solar');
+      const choices = first ? [['solar','일식'],['lunar','월식']] :
+        [['local','Local'],['ray','Ray tracing'],['path','Path tracing']];
+      const stage = document.querySelector('.stage');
+      const panel = document.querySelector('.panel');
+      const image = new Image();
+      image.style.cssText='width:100%;height:100%;object-fit:contain;max-height:85vh';
+      stage.replaceChildren(image);
+      panel.replaceChildren(panel.querySelector('h1'));
+      const note = document.createElement('p');
+      note.textContent='WebGL2를 사용할 수 없어 실행 캡처를 표시합니다. 실시간 조작과 성능 측정은 WebGL2를 지원하는 브라우저에서 가능합니다.';
+      panel.append(note);
+      for(const [file,label] of choices){
+        const button=document.createElement('button');
+        button.className='btn';
+        button.textContent=label+' 미리보기';
+        button.onclick=()=>{
+          image.alt=label+' 실행 캡처';
+          image.src='images/'+file+'.jpg';
+          for(const b of panel.querySelectorAll('button')) b.disabled=b===button;
+        };
+        panel.append(button);
+      }
+      panel.querySelector('button').click();
+    }
     return gl;
   }
 
