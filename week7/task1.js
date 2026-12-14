@@ -165,8 +165,15 @@
     gl.uniform4fv(U.uBodies,bodies);
     gl.uniform3fv(U.uColors,colors);
     gl.bindVertexArray(vao);gl.drawArrays(gl.TRIANGLES,0,6);gl.bindVertexArray(null);
-    const angle=S.orbit;
-    const event=angle<18||angle>342?'일식: 위성 그림자가 행성에 생깁니다.':angle>162&&angle<198?'월식: 위성이 행성 그림자에 들어갑니다.':'식이 아닌 공전 위치입니다.';
-    document.querySelector('#status').textContent=`${event} 카메라 광선 → 구 교차 → 그림자 순서로 확인하세요.`;
+    // Compare the two apparent disks as seen from the point light.
+    const toMoon=[0,1,2].map(i=>bodies[8+i]-bodies[i]);
+    const distance=Math.hypot(...toMoon);
+    const cosine=-toMoon.reduce((sum,x,i)=>sum+x*starward[i],0)/distance;
+    const separation=Math.acos(Math.max(-1,Math.min(1,cosine)));
+    const overlap=separation<Math.asin(bodies[7]/deltaLength)+Math.asin(bodies[11]/distance);
+    const event=!S.shadow?'그림자 광선이 꺼져 있어 가림 효과가 표시되지 않습니다.':
+      !overlap?'식이 아닌 공전 위치입니다.':
+      distance<deltaLength?'일식: 위성 그림자가 행성에 생깁니다.':'월식: 행성이 위성에 그림자를 드리웁니다.';
+    document.querySelector('#status').textContent=event;
   });
 })();
