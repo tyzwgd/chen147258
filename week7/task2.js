@@ -1,7 +1,9 @@
 /* 202421936 유락진 · 7주차 실습 2 */
 (() => {
   'use strict';
-  const cv=document.querySelector('#cv'),gl=D.context(cv);
+  // Keep benchmark frames off screen. Only publish a completed preview.
+  const preview=document.querySelector('#cv'), screen2d=preview.getContext('2d');
+  const cv=document.createElement('canvas'),gl=D.context(cv);
   if(!gl)return;
   const camera=[0,0.05,4.5],target=[0,0,-1],light=[0,1.78,-1.7];
   const S=D.UI('#ui',[
@@ -227,7 +229,7 @@
   const projection=D.M4.perspective(D.M4.create(),2*Math.atan(1/1.7),16/9,0.1,50);
   const view=D.M4.lookAt(D.M4.create(),camera,target,[0,1,0]);
   const vp=D.M4.multiply(D.M4.create(),projection,view);
-  function draw(mode){
+  function draw(mode,publish=false){
     const w=Number(S.resolution);if(cv.width!==w){cv.width=w;cv.height=w*9/16;}
     gl.viewport(0,0,cv.width,cv.height);gl.clearColor(0.018,0.025,0.045,1);
     gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
@@ -244,6 +246,10 @@
       gl.bindVertexArray(quadVao);gl.drawArrays(gl.TRIANGLES,0,6);
     }
     gl.bindVertexArray(null);
+    if(publish && !gl.isContextLost()){
+      if(preview.width!==w){preview.width=w;preview.height=cv.height;}
+      screen2d.drawImage(cv,0,0);
+    }
   }
   function median(a){const b=[...a].sort((x,y)=>x-y);return b[Math.floor(b.length/2)];}
   const names=['Local','Ray tracing','Path tracing'];
@@ -251,7 +257,13 @@
   const timer=gl.getExtension('EXT_disjoint_timer_query_webgl2');
   const onePixel=new Uint8Array(4);
   let measuring=false,lastKey='';
+  function checkRun(){
+    if(running && stop)throw Error('측정 중단');
+    if(gl.isContextLost())throw Error('WebGL 연결 끊김');
+  }
   async function timedDraw(mode){
+    await frames();
+    checkRun();
     if(timer){
       const q=gl.createQuery();
       gl.beginQuery(timer.TIME_ELAPSED_EXT,q);
@@ -259,6 +271,7 @@
       gl.endQuery(timer.TIME_ELAPSED_EXT);
       for(let i=0;i<300;i++){
         await new Promise(requestAnimationFrame);
+        if(stop && running || gl.isContextLost()){gl.deleteQuery(q);checkRun();}
         if(gl.getQueryParameter(q,gl.QUERY_RESULT_AVAILABLE)){
           const disjoint=gl.getParameter(timer.GPU_DISJOINT_EXT);
           const ns=gl.getQueryParameter(q,gl.QUERY_RESULT);
@@ -294,7 +307,7 @@
       status.textContent=`${timer?'GPU 실행 시간':'브라우저 동기화 포함'} · ${cv.width}×${cv.height} · Path ${S.samples}표본/픽셀 · 최대 ${S.bounces}회 반사 · ${S.advanced?'고급 효과 켬':'고급 효과 끔'}. 다른 기기에서도 같은 조건을 측정하세요.`;
     }catch(e){result.textContent=e.message;}
     finally{
-      draw(Number(S.mode));
+      draw(Number(S.mode),true);
       lastKey=[S.mode,S.resolution,S.samples,S.bounces,S.advanced].join('|');
       controls.forEach(control=>{control.disabled=false;});
       button.disabled=auto.disabled=false;measuring=false;
@@ -305,6 +318,10 @@
   try{log.textContent=localStorage.getItem(keyName+'.log')||'';}catch{}
   const frames=()=>new Promise(requestAnimationFrame);
   let stop=false, running=false;
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden && running)stop=true;
+  });
+  auto.textContent='자동 측정 및 저장 (고정 화면)';
   const exportBtn=document.querySelector('#export');
   const evidenceKey=keyName+'.evidence';
   function capture(){
@@ -345,7 +362,10 @@
   };
   auto.onclick=async()=>{
     if(running){stop=true;auto.textContent='현재 측정 후 중단';return;}
+    if(measuring)return;
     running=true;measuring=true;stop=false;
+    const previous={...S}, oldLog=log.textContent, wasHidden=exportBtn.hidden;
+    status.textContent='측정 중에는 화면이 고정됩니다. 탭을 벗어나면 중단됩니다.';
     const controls=[...document.querySelectorAll('#ui input,#ui select,#measure,#device,#power')];
     controls.forEach(c=>c.disabled=true);
     auto.textContent='중단';
@@ -362,16 +382,17 @@
         if(stop)break;
         const config={resolution:String(w),samples:String(s),bounces:String(b),advanced:a,mode:'2'};
         const repeat=data.length===0?3:1;
-        if(data.length>=3 && data[0].times[2]>500){log.textContent+='공통 조건 500 ms 초과로 고부하 생략\n';break;}
-        if(data.some(r=>r.times[2]>500 && ((w>r.w && r.w>640)||(s>r.s && r.s>8)||(b>r.b && r.b>2)))){
-          log.textContent+=format(config)+' · 이전 단계 500 ms 초과로 생략\n';
+        if(data.length>=3 && data[0].times[2]>100){log.textContent+='공통 조건 100 ms 초과로 고부하 생략\n';break;}
+        if(data.some(r=>r.times[2]>100 && ((w>r.w && r.w>640)||(s>r.s && r.s>8)||(b>r.b && r.b>2)))){
+          log.textContent+=format(config)+' · 이전 단계 100 ms 초과로 생략\n';
           continue;
         }
-        apply(config);
+        Object.assign(S,config);
         result.textContent='측정 중 · '+format(config);
         await frames();
         const runs=[];
         for(let i=0;i<repeat;i++){
+          result.textContent='측정 중 · '+format(config)+' · '+(i+1)+'/'+repeat;
           const row=[];
           for(let m=0;m<3;m++){
             await timedDraw(m);
@@ -387,6 +408,7 @@
           await frames();
         }
         const times=[0,1,2].map(m=>median(runs.map(r=>r[m])));
+        checkRun();
         pictures.push([format(config)+" · Path tracing",capture()]);
         data.push({config,w,s,b,times,score:a?4*Math.log2(w/640)+Math.log2(s/8)+0.4*(b-2)+2:w/640});
         log.textContent+=format(config)+' · '+times.map(v=>v.toFixed(2)).join(' / ')+' ('+repeat+'회)\n';
@@ -401,10 +423,10 @@
       apply(best.config);
       result.textContent='저장 완료 · 새로고침으로 자동 적용을 확인하세요.';
       document.querySelector('#profile').textContent='저장된 실측 설정 · '+format(best.config);
-    }catch(e){apply(chooseInitialProfile());result.textContent=e.message+' · 이전 설정 유지';}
+    }catch(e){apply(previous);log.textContent=oldLog;exportBtn.hidden=wasHidden;result.textContent=e.message+' · 이전 설정 유지';}
     finally{
-      draw(Number(S.mode));lastKey=[S.mode,S.resolution,S.samples,S.bounces,S.advanced].join('|');
-      controls.forEach(c=>c.disabled=false);measuring=false;running=false;auto.textContent='자동 측정 및 저장';
+      draw(Number(S.mode),true);lastKey=[S.mode,S.resolution,S.samples,S.bounces,S.advanced].join('|');
+      controls.forEach(c=>c.disabled=false);measuring=false;running=false;auto.textContent='자동 측정 및 저장 (고정 화면)';
       status.textContent='측정 기록은 이 브라우저에만 저장됩니다.';
     }
   };
@@ -412,7 +434,7 @@
     if(measuring||document.hidden)return;
     const key=[S.mode,S.resolution,S.samples,S.bounces,S.advanced].join('|');
     if(key===lastKey)return;
-    lastKey=key;draw(Number(S.mode));
+    lastKey=key;draw(Number(S.mode),true);
     status.textContent=Number(S.mode)===0?'삼각형 래스터화 + local 직접광: 다른 물체의 그림자가 없습니다.':Number(S.mode)===1?'Ray tracing: 그림자 광선과 선택한 경우 거울 반사·유리 굴절을 계산합니다.':'Path tracing: 여러 경로의 확산 반사와 선택한 경우 거울·유리 경로를 계산합니다.';
     result.textContent='설정이 바뀌었습니다. 「세 방식 측정」을 눌러 같은 조건의 값을 다시 구하세요.';
   });
