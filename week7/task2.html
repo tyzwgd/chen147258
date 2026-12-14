@@ -24,7 +24,7 @@
     <label>기기명 <input id="device" placeholder="PC / 노트북 / 휴대폰" maxlength="50" style="width:65%"></label>
     <p><label>전원 <select id="power"><option>확인 불가</option><option>전원 연결</option><option>배터리</option><option>절전 모드</option></select></label></p>
     <button id="auto">자동 측정 및 저장</button>
-    <p class="note">공통 조건 3회 측정 후 부하를 바꿉니다. Path 100 ms 이내에서 해상도를 우선합니다. 완료 후 새로고침하고 「결과 이미지 저장」을 누르세요.</p>
+    <p class="note">측정 중에는 미리보기가 고정됩니다. 탭을 유지하세요. 공통 조건 3회 측정 후 부하를 조절합니다. Path 100 ms 이내에서 해상도를 우선합니다. 완료 후 새로고침하고 「결과 이미지 저장」을 누르세요.</p>
     <button hidden id="export">결과 이미지 저장</button><div id="ui"></div>
     <div class="actions"><button id="measure" type="button">세 방식 측정</button></div>
     <p id="status" role="status"></p>
@@ -34,6 +34,6 @@
   </aside>
 </div>
 <script src="demo.js"></script>
-<script src="task2.js"></script>
+<script src="task2.js?v=f02edb48"></script>
 </body>
 </html>
