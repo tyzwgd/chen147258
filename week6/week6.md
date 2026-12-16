@@ -1,5 +1,7 @@
 # 6주차 실습 보고서: PBR 재질과 VULCAN 화산 행성
 
+[실습 1 실행 · PBR 재질 비교](https://tyzwgd.github.io/chen147258/week6/task1.html) · [실습 2 실행 · VULCAN 화산 행성](https://tyzwgd.github.io/chen147258/week6/task2.html)
+
 ## 1. 실습 1: 단계별 재질 만들기
 
 녹슨 금속을 적용한 큐브에서 색상 맵, ARM 맵, 노멀 맵과 필터링 방식의 차이를 비교했다. `task1.js`는 색상 텍스처를 sRGB에서 선형 공간으로 바꿔 조명에 사용한다. 직접광은 GGX 기반 PBR로 계산하고, ARM의 R/G/B는 각각 AO·거칠기·금속도를 나타낸다. 노멀 맵은 UV와 월드 위치의 미분으로 구한 접선 공간에서 적용한다. 환경 반사는 거칠기에 따라 다른 밉 레벨을 읽는 근사 방식이다.
@@ -52,7 +54,7 @@ UV 구형 모델에 암석 재질을 적용했다. 태양 접근도가 높을수
 
 ## 5. 실행
 
-- [실습 1: 재질 비교](./task1.html)
-- [실습 2: VULCAN 화산 행성](./task2.html)
+- [실습 1: 재질 비교](https://tyzwgd.github.io/chen147258/week6/task1.html)
+- [실습 2: VULCAN 화산 행성](https://tyzwgd.github.io/chen147258/week6/task2.html)
 
 WebGL2를 지원하는 브라우저가 필요하다. ZIP을 풀고 `week6` 디렉터리에서 VS Code Live Server 또는 `python -m http.server 8000`을 실행하면 위 두 HTML을 열 수 있다. 보고서는 GitHub에서 이 Markdown 파일을 열면 상대 경로로 원본 이미지를 불러온다.

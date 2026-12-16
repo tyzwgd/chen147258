@@ -19,6 +19,12 @@ e
 
 - [3주차 실습 보고서](week3/week3.md)
 
+### Week 6 — PBR 재질과 VULCAN 화산 행성
+
+- [실습 1 실행 · PBR 재질 비교](https://tyzwgd.github.io/chen147258/week6/task1.html)
+- [실습 2 실행 · VULCAN 화산 행성](https://tyzwgd.github.io/chen147258/week6/task2.html)
+- [6주차 보고서와 실행 화면](week6/week6.md)
+
 ### Week 7 — 전역 조명과 광선 추적
 
 - [실습 1 실행 · 일식과 월식](https://tyzwgd.github.io/chen147258/week7/task1.html)
